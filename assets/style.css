@@ -380,8 +380,24 @@ header.hide{transform:translateY(-110%)}
 .lb-count{font-family:var(--font-b);font-weight:500;font-size:.9rem;color:var(--muted)}
 .lb-close{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,211,140,.3);color:var(--ink);font-size:1.4rem;display:grid;place-items:center;transition:.3s}
 .lb-close:hover{background:var(--gold);color:var(--ink-deep);transform:rotate(90deg);border-color:var(--gold)}
-.lb-stage{flex:1;position:relative;display:grid;place-items:center;padding:0 20px;min-height:0}
-.lb-img{max-width:100%;max-height:calc(100vh - 230px);border-radius:10px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9);border:1px solid var(--line)}
+.lb-stage{flex:1;position:relative;display:grid;place-items:center;padding:0 20px;min-height:0;touch-action:pan-y}
+.lb-view{position:relative;width:100%;max-width:1200px;display:grid;place-items:center;overflow:hidden;border-radius:12px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.lb-img,.lb-img-back{
+  grid-area:1/1;width:auto;max-width:100%;max-height:calc(100vh - 230px);border-radius:10px;
+  border:1px solid var(--line);opacity:0;pointer-events:none;
+  transition:transform .6s var(--ease),opacity .6s var(--ease),filter .6s var(--ease);
+  will-change:transform,opacity;
+}
+.lb-img.front,.lb-img-back.front{z-index:2;opacity:1}
+.lb-img.back,.lb-img-back.back{z-index:1;opacity:0}
+.lb-img.enter-left,.lb-img-back.enter-left{opacity:1;transform:translateX(-90px) scale(.96)}
+.lb-img.enter-right,.lb-img-back.enter-right{opacity:1;transform:translateX(90px) scale(.96)}
+.lb-img.exit-left,.lb-img-back.exit-left{opacity:0;transform:translateX(-90px) scale(.96);filter:blur(6px)}
+.lb-img.exit-right,.lb-img-back.exit-right{opacity:0;transform:translateX(90px) scale(.96);filter:blur(6px)}
+.lb-img.in,.lb-img-back.in{opacity:1;transform:none;filter:none}
+.lb-loader{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none}
+.lb-loader i{width:40px;height:40px;border-radius:50%;border:2px solid rgba(230,180,92,.25);border-top-color:var(--gold);animation:spin .8s linear infinite}
+.lb-loader.off{display:none}
 .lb-nav{
   position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;
   background:rgba(230,180,92,.08);border:1.5px solid var(--line-soft);color:var(--ink);font-size:1.3rem;
@@ -405,7 +421,7 @@ header.hide{transform:translateY(-110%)}
 .lb-like.on{background:linear-gradient(120deg,rgba(255,60,105,.9),rgba(201,111,74,.9));border-color:rgba(255,60,105,.9);box-shadow:0 12px 30px -12px rgba(255,60,105,.6);color:#fff}
 .lb-like.on svg{color:#fff;fill:#fff}
 .lb-views{font-family:var(--font-b);font-weight:500;font-size:.85rem;color:var(--muted);direction:ltr}
-@media(max-width:640px){.lb-nav{width:42px;height:42px}.lb-prev{left:8px}.lb-next{right:8px}.lb-info{padding:16px 20px 28px}.lb-img{max-height:calc(100vh - 250px)}}
+@media(max-width:640px){.lb-nav{width:42px;height:42px}.lb-prev{left:8px}.lb-next{right:8px}.lb-info{padding:16px 20px 28px}.lb-img,.lb-img-back{max-height:calc(100vh - 250px)}.lb-view{box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}}
 
 /* ============ من أنا ============ */
 .about{position:relative;overflow:hidden}

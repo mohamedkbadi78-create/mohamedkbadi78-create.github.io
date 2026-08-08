@@ -207,9 +207,42 @@
   }
 
   /* ---------- لايت بوكس ---------- */
+  const lbFront = $('#lbImg');
+  const lbBack = $('#lbImgBack');
+  const lbLoader = $('#lbLoader');
+  const lbPreloaded = [];
+  let lbBusy = false;
+  let lbAnimToken = 0;
+
+  function clearLbAnim() {
+    [lbFront, lbBack].forEach(el =>
+      el.classList.remove('front', 'back', 'in', 'enter-left', 'enter-right', 'exit-left', 'exit-right'));
+  }
+
+  function preloadLb() {
+    [-1, 0, 1].forEach(d => {
+      const n = (lbIndex + d + photos.length) % photos.length;
+      const s = photos[n] && photos[n].src;
+      if (s && !lbPreloaded.includes(s)) {
+        lbPreloaded.push(s);
+        const im = new Image();
+        im.src = s;
+      }
+    });
+  }
+
   function openLightbox(i) {
     lbIndex = i;
+    lbBusy = false;
+    lbAnimToken++;
+    clearLbAnim();
+    const p = photos[lbIndex];
+    lbFront.src = p.src;
+    lbBack.src = p.src;
+    lbFront.classList.add('front', 'in');
+    lbBack.classList.add('back');
     renderLb();
+    preloadLb();
     $('#lightbox').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -222,7 +255,6 @@
   function renderLb() {
     const p = photos[lbIndex];
     if (!p) return;
-    $('#lbImg').src = p.src;
     $('#lbTitle').textContent = p.title || 'بدون عنوان';
     $('#lbDesc').textContent = p.desc || '';
     $('#lbCat').textContent = p.cat || '';
@@ -236,9 +268,52 @@
   }
 
   function lbNav(dir) {
+    if (lbBusy) return;
     const vis = photos.length;
-    lbIndex = (lbIndex + dir + vis) % vis;
-    renderLb();
+    if (!vis) return;
+    const next = (lbIndex + dir + vis) % vis;
+    if (next === lbIndex) return;
+    lbBusy = true;
+
+    const entering = dir > 0 ? 'enter-right' : 'enter-left';
+    const exiting = dir > 0 ? 'exit-left' : 'exit-right';
+    const oldEl = lbFront;
+    const newEl = lbBack;
+    const token = ++lbAnimToken;
+
+    newEl.src = photos[next].src;
+    lbLoader.classList.remove('off');
+
+    const play = () => {
+      if (token !== lbAnimToken) return;
+      oldEl.classList.add(exiting);
+      newEl.classList.add('front', entering);
+      lbIndex = next;
+      renderLb();
+      preloadLb();
+      void newEl.offsetWidth;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => newEl.classList.add('in')));
+      setTimeout(() => {
+        if (token !== lbAnimToken) return;
+        clearLbAnim();
+        newEl.classList.add('front', 'in');
+        oldEl.classList.add('back');
+        lbLoader.classList.add('off');
+        lbBusy = false;
+      }, 640);
+    };
+
+    if (newEl.complete && newEl.naturalWidth > 0) play();
+    else {
+      const onReady = () => {
+        newEl.removeEventListener('load', onReady);
+        newEl.removeEventListener('error', onReady);
+        play();
+      };
+      newEl.addEventListener('load', onReady);
+      newEl.addEventListener('error', onReady);
+    }
   }
 
   /* ---------- الهيدر عند التمرير ---------- */
@@ -321,6 +396,36 @@
     $('#lbNext').addEventListener('click', () => lbNav(1));
     $('#lightbox').addEventListener('click', e => {
       if (e.target.id === 'lightbox') closeLightbox();
+    });
+
+    /* سحب اللمس/الفأرة بين السلايدات */
+    const stage = $('#lbStage');
+    let sx = 0, sy = 0, dragging = false;
+    stage.addEventListener('pointerdown', e => {
+      if (e.target.closest('.lb-nav')) return;
+      dragging = true;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 10) stage.style.cursor = dx < 0 ? 'w-resize' : 'e-resize';
+    });
+    const endSwipe = e => {
+      if (!dragging) return;
+      dragging = false;
+      stage.style.cursor = '';
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) lbNav(1); else lbNav(-1);
+      }
+    };
+    stage.addEventListener('pointerup', endSwipe);
+    stage.addEventListener('pointercancel', () => {
+      dragging = false;
+      stage.style.cursor = '';
     });
     document.addEventListener('keydown', e => {
       if (!$('#lightbox').classList.contains('open')) return;
