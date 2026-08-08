@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /assets/
 Disallow: /photos/thumbs/
 
-Sitemap: https://m7badii.surge.sh/sitemap.xml
+Sitemap: https://mohamedkbadi78-create.github.io/sitemap.xml
