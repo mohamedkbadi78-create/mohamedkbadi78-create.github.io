@@ -216,7 +216,7 @@
 
   function clearLbAnim() {
     [lbFront, lbBack].forEach(el =>
-      el.classList.remove('front', 'back', 'in', 'enter-left', 'enter-right', 'exit-left', 'exit-right'));
+      el.classList.remove('front', 'back', 'in', 'live', 'enter-left', 'enter-right', 'exit-left', 'exit-right'));
   }
 
   function preloadLb() {
@@ -239,7 +239,7 @@
     const p = photos[lbIndex];
     lbFront.src = p.src;
     lbBack.src = p.src;
-    lbFront.classList.add('front', 'in');
+    lbFront.classList.add('front', 'in', 'live');
     lbBack.classList.add('back');
     renderLb();
     preloadLb();
@@ -286,6 +286,7 @@
 
     const play = () => {
       if (token !== lbAnimToken) return;
+      oldEl.classList.remove('live');
       oldEl.classList.add(exiting);
       newEl.classList.add('front', entering);
       lbIndex = next;
@@ -297,11 +298,11 @@
       setTimeout(() => {
         if (token !== lbAnimToken) return;
         clearLbAnim();
-        newEl.classList.add('front', 'in');
+        newEl.classList.add('front', 'in', 'live');
         oldEl.classList.add('back');
         lbLoader.classList.add('off');
         lbBusy = false;
-      }, 640);
+      }, 690);
     };
 
     if (newEl.complete && newEl.naturalWidth > 0) play();
