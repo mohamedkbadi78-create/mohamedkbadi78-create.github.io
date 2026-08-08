@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /assets/
+Disallow: /photos/thumbs/
+
+Sitemap: https://m7badii.surge.sh/sitemap.xml

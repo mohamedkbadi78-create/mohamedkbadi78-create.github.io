@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة الصور — m7badii</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700&family=El+Messiri:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* استعادة متغيرات الثيم الكريمي للوحة الإدارة فقط */
+  :root{
+    --bg-deep:#15100a;
+    --bg-soft:#f6efe2;
+    --bg:#fdfaf3;
+    --brown:#8a5a33;
+    --brown-soft:#c79a6b;
+    --line:#eadfc9;
+    --ink:#1c150e;
+    --ink-soft:#6f5a43;
+  }
+  body{background:var(--bg);color:var(--ink)}
+  body{padding:0}
+  .admin-top{
+    background:var(--bg-deep);color:#fdfaf3;padding:22px 0;margin-bottom:40px;
+  }
+  .admin-top .inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .admin-top h1{font-size:1.3rem;color:#fff;font-weight:900;display:flex;align-items:center;gap:10px}
+  .admin-top h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block}
+  .admin-top .back{color:rgba(253,250,243,.7);font-weight:700;font-size:.9rem;transition:.3s}
+  .admin-top .back:hover{color:var(--gold)}
+
+  .drop{
+    border:2.5px dashed var(--brown-soft);border-radius:var(--radius);background:var(--bg-soft);
+    padding:52px 24px;text-align:center;cursor:pointer;transition:.3s;position:relative;
+  }
+  .drop:hover,.drop.over{border-color:var(--gold);background:#fbf3e2;transform:translateY(-2px)}
+  .drop.dragover{background:#f7e9cf;border-color:var(--gold)}
+  .drop .ic{width:70px;height:70px;margin:0 auto 18px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow-sm);color:var(--brown)}
+  .drop .ic svg{width:32px;height:32px}
+  .drop h3{font-size:1.25rem;font-weight:800;margin-bottom:6px}
+  .drop p{color:var(--muted);font-size:.95rem;font-weight:300}
+  .drop input{display:none}
+  .drop .or{display:block;margin:12px 0;color:var(--muted);font-size:.82rem}
+  .drop .btn{pointer-events:none}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:28px 0 18px}
+  .toolbar h2{font-size:1.15rem;font-weight:800}
+  .toolbar .count{color:var(--muted);font-size:.9rem}
+  .tbtn{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--font-h);font-weight:800;
+    padding:11px 22px;border-radius:12px;transition:.3s;font-size:.92rem;
+  }
+  .tbtn svg{width:18px;height:18px}
+  .tbtn-primary{background:linear-gradient(145deg,#9a6638,var(--brown));color:#fff;box-shadow:var(--shadow-sm)}
+  .tbtn-primary:hover{transform:translateY(-2px)}
+  .tbtn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .tbtn-ghost:hover{border-color:var(--brown);color:var(--brown)}
+  .tbtn-danger{background:#fff;border:1.5px solid #e5c9c9;color:#b3402a}
+  .tbtn-danger:hover{border-color:#b3402a;background:#fdf3f1}
+
+  .editor-grid{display:grid;grid-template-columns:2fr 1.2fr;gap:22px}
+  .editor-grid > div{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:22px}
+  .pane-title{font-weight:800;font-size:1.02rem;margin-bottom:16px;color:var(--ink)}
+  .pane-title small{color:var(--muted);font-weight:500;display:block;font-size:.82rem;margin-top:2px}
+
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-weight:700;font-size:.86rem;color:var(--ink-soft)}
+  .field input,.field textarea,.field select{
+    font-family:var(--font-b);font-size:.96rem;padding:11px 14px;border-radius:11px;
+    border:1.5px solid var(--line);background:var(--bg);color:var(--ink);transition:.3s;width:100%;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--brown);background:#fff}
+  .field textarea{resize:vertical;min-height:90px}
+
+  .cards{display:flex;flex-direction:column;gap:14px;max-height:520px;overflow:auto;padding-left:4px}
+  .pcard{
+    display:flex;gap:14px;align-items:center;padding:10px;border:1.5px solid var(--line);
+    border-radius:14px;background:var(--bg);transition:.3s;position:relative;
+  }
+  .pcard:hover{border-color:var(--brown-soft)}
+  .pcard.selected{border-color:var(--gold);background:#fbf3e2;box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+  .pcard img{width:62px;height:74px;object-fit:cover;border-radius:9px;flex:none}
+  .pcard .info{flex:1;min-width:0}
+  .pcard .info b{font-size:.95rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .info span{font-size:.78rem;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pcard .actions{display:flex;gap:6px;flex:none}
+  .mini-btn{
+    width:34px;height:34px;border-radius:9px;display:grid;place-items:center;transition:.25s;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);font-size:.85rem;
+  }
+  .mini-btn:hover{transform:translateY(-2px)}
+  .mini-btn.del:hover{border-color:#b3402a;color:#b3402a;background:#fdf3f1}
+  .mini-btn.star{color:var(--gold)}
+  .mini-btn svg{width:16px;height:16px}
+  .pcard.new .tag-new{position:absolute;top:-9px;right:14px;background:var(--gold);color:#1c150e;font-size:.68rem;font-weight:800;padding:2px 10px;border-radius:100px}
+
+  .empty{text-align:center;padding:34px 10px;color:var(--muted);font-weight:300}
+  .empty .big{font-size:2.2rem;margin-bottom:8px}
+
+  .info-bar{
+    background:#fff6df;border:1.5px solid #ecd9a8;border-radius:12px;padding:13px 16px;
+    font-size:.9rem;color:#6b4d0a;margin-top:20px;font-weight:500;
+  }
+  .info-bar b{color:#4a3508}
+  .save-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+  .save-note{font-size:.8rem;color:var(--muted);font-weight:300;max-width:420px}
+
+  .modal{
+    position:fixed;inset:0;z-index:400;background:rgba(21,16,10,.6);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal.open{display:flex}
+  .modal-box{background:#fff;border-radius:var(--radius);max-width:480px;width:100%;padding:28px;box-shadow:var(--shadow)}
+  .modal-box h3{font-size:1.1rem;font-weight:800;margin-bottom:8px}
+  .modal-box p{color:var(--muted);font-size:.92rem;font-weight:300;margin-bottom:18px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+  .status-dot{width:10px;height:10px;border-radius:50%;background:#c3a76a;display:inline-block;margin-left:6px}
+  .status-dot.ok{background:#4caf50}
+
+  @media(max-width:900px){
+    .editor-grid{grid-template-columns:1fr}
+    .meta-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="admin-top">
+  <div class="inner wrap">
+    <h1><span class="dot"></span> لوحة إدارة الصور — m7badii</h1>
+    <a class="back" href="index.html">← العودة للموقع</a>
+  </div>
+</div>
+
+<div class="wrap" style="padding-bottom:60px">
+
+  <!-- رفع الصور -->
+  <div class="drop" id="dropZone">
+    <div class="ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 16l4.6-4.6a1.6 1.6 0 0 1 2.3 0L16 16.6"/><path d="M14 14l1.9-1.9a1.6 1.6 0 0 1 2.3 0L20 14"/><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/></svg>
+    </div>
+    <h3>اسحب صورك وأفلتها هنا</h3>
+    <p>أو اضغط لاختيار ملفات من جهازك (JPG / PNG / WebP)</p>
+    <span class="or">— أو —</span>
+    <span class="btn btn-gold" style="pointer-events:none;display:inline-flex">اختر الصور</span>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+  </div>
+
+  <!-- شريط الأدوات -->
+  <div class="toolbar">
+    <div>
+      <h2>صور المعرض <span class="count" id="photoCount">0 صورة</span></h2>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="tbtn tbtn-ghost" id="btnLoad" title="تحميل بيانات من gallery.json">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 0-9 9"/><path d="M12 7v6l3 2"/><path d="M17 15v6m0 0l-3-3m3 3l3-3"/></svg>
+        استيراد البيانات
+      </button>
+      <button class="tbtn tbtn-ghost" id="btnExport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 0-9 9"/><path d="M12 17v-6l-3 2"/><path d="M7 9V3m0 0L4 6m3-3l3 3"/></svg>
+        تصدير gallery.json
+      </button>
+      <button class="tbtn tbtn-primary" id="btnSave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        حفظ التغييرات
+      </button>
+    </div>
+  </div>
+
+  <!-- محرر -->
+  <div class="editor-grid">
+    <div>
+      <div class="pane-title">الصور المضافة <small>اضغط على صورة لتعديل بياناتها</small></div>
+      <div class="cards" id="photoCards">
+        <div class="empty"><div class="big">📷</div>لا توجد صور بعد — اسحب صورك من الأعلى</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="pane-title">بيانات الصورة المختارة</div>
+      <div class="field">
+        <label>عنوان الصورة</label>
+        <input type="text" id="fTitle" placeholder="مثال: ساعة ذهبية">
+      </div>
+      <div class="field">
+        <label>الوصف</label>
+        <textarea id="fDesc" placeholder="اكتب وصفاً جميلاً للصورة…"></textarea>
+      </div>
+      <div class="meta-grid">
+        <div class="field">
+          <label>التصنيف</label>
+          <select id="fCat">
+            <option value="">بدون تصنيف</option>
+            <option>قهوة</option>
+            <option>شارع</option>
+            <option>طبيعة</option>
+            <option>ليل</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>صورة مميزة</label>
+          <select id="fFeatured">
+            <option value="false">لا</option>
+            <option value="true">نعم (تظهر في البداية)</option>
+          </select>
+        </div>
+      </div>
+      <div class="save-row">
+        <button class="tbtn tbtn-primary" id="btnApply">تحديث البيانات</button>
+        <button class="tbtn tbtn-ghost" id="btnRemove">حذف الصورة</button>
+        <span class="save-note">بعد كل تعديل اضغط "تحديث البيانات" ثم "حفظ التغييرات".</span>
+      </div>
+
+      <div class="info-bar">
+        <b>طريقة النشر:</b> بعد الحفظ، انقل ملفات الصور الجديدة إلى مجلد <b>photos/</b> داخل الموقع، ثم ارفع الموقع كاملاً على <b>surge.sh</b>. يمكنك أيضاً استخدام "تصدير gallery.json" لحفظ نسخة على جهازك.
+      </div>
+    </div>
+  </div>
+
+  <!-- إعدادات الموقع -->
+  <div style="margin-top:22px;background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:22px">
+    <div class="pane-title">بيانات الموقع <small>الاسم والوصف والروابط — تُحفظ في gallery.json</small></div>
+    <div class="meta-grid">
+      <div class="field"><label>اسم المصور</label><input type="text" id="sName" value="m7badii"></div>
+      <div class="field"><label>اللقب / الدور</label><input type="text" id="sRole" value="مصور طبيعة"></div>
+      <div class="field"><label>الشعار النصي</label><input type="text" id="sTagline" value="ألتقط اللحظات التي تُشعرك بأن الزمن توقف…"></div>
+      <div class="field"><label>الموقع</label><input type="text" id="sLoc" value="ليبيا"></div>
+    </div>
+    <div class="meta-grid">
+      <div class="field"><label>رابط انستغرام</label><input type="text" id="sIG" value="https://www.instagram.com/m7badii"></div>
+      <div class="field"><label>رابط تيك توك</label><input type="text" id="sTT" value="https://www.tiktok.com/@m7badii"></div>
+    </div>
+    <div class="field"><label>نبذة عنك</label><textarea id="sBio" style="min-height:70px">مصور طبيعة أهوى تجميد أجمل اللحظات بين الألوان والضوء والصمت.</textarea></div>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal">
+  <div class="modal-box">
+    <h3>تأكيد الحذف</h3>
+    <p>هل أنت متأكد من حذف هذه الصورة من المعرض؟ (ملف الصورة في مجلد photos/ لن يُحذف تلقائياً).</p>
+    <div class="modal-actions">
+      <button class="tbtn tbtn-ghost" id="modalCancel">إلغاء</button>
+      <button class="tbtn tbtn-danger" id="modalOk">نعم، احذف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>

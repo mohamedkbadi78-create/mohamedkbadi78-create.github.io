@@ -1,0 +1,15 @@
+{
+  "name": "M7Badii — مصور طبيعة",
+  "short_name": "m7badii",
+  "description": "معرض صور المصور m7badii — طبيعة وسماء وغروب",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d0c09",
+  "theme_color": "#0d0c09",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
