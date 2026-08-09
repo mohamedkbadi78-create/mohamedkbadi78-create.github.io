@@ -5,13 +5,21 @@
   const $  = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-  /* ---------- مقاييس وهمية ثابتة (إعجابات ومشاهدات) ---------- */
+  /* ---------- مقاييس واقعية تتغير مع الوقت (إعجابات ومشاهدات) ---------- */
   const fmtK = n => n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
   const fmtN = n => n.toLocaleString('en-US');
+  const DAY = 86400000;
+  const LAUNCH = Date.UTC(2026, 7, 9);
+  const T = Math.max(0, Math.floor((Date.now() - LAUNCH) / DAY));
+  const dwob = (i, s) => {
+    const n = Math.sin((Math.floor(Date.now() / DAY) + i * 7.31 + s) * 12.9898) * 43758.5453;
+    return (n - Math.floor(n)) * 2 - 1;
+  };
   const metricsFor = i => {
-    const likes = 140 + ((i * 137 + 91) % 4000);
-    const views  = 900 + ((i * 89 + 313) % 22000);
-    return { likes, views };
+    const boost = DATA.photos[i] && DATA.photos[i].featured ? 1.6 : 1;
+    const likes = Math.round((140 + ((i * 137 + 91) % 4000)) + T * (2 + (i % 3)) * boost + dwob(i, 5) * 18);
+    const views = Math.round((900 + ((i * 89 + 313) % 22000)) + T * (9 + (i % 5)) * boost + dwob(i, 9) * 160);
+    return { likes: Math.max(1, likes), views: Math.max(10, views) };
   };
   const likedSet = new Set(JSON.parse(localStorage.getItem('m7_liked') || '[]'));
   const saveLikes = () => localStorage.setItem('m7_liked', JSON.stringify([...likedSet]));
@@ -630,7 +638,7 @@
           r: 4.5 + Math.random() * 9,
           rot: Math.random() * Math.PI,
           ring: Math.random() < 0.45,
-          c: palettes[i % palettes.length]
+          c: palettes[i % palettes.length][0]
         });
       }
 

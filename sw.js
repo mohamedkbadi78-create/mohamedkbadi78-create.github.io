@@ -1,4 +1,4 @@
-const CACHE = 'm7badii-v7';
+const CACHE = 'm7badii-v8';
 const ASSETS = [
   './',
   './index.html',
